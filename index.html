@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Nhập Liệu Sát Hạch Số - TTSH & ĐTLX SỐ 1</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-light: #3b82f6;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --danger: #ef4444;
+            --danger-dark: #991b1b;
+            --success: #15803d;
+            --success-light: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg-main); 
+            color: var(--text-main);
+            margin: 0; 
+            padding: 30px 20px;
+            line-height: 1.5;
+        }
+
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            background: var(--card-bg); 
+            padding: 40px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04); 
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        h2 { 
+            font-size: 26px; 
+            font-weight: 800;
+            color: var(--primary); 
+            margin: 0 0 8px 0; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+        }
+
+        .sub-header {
+            color: #b91c1c;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title { 
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%); 
+            color: white; 
+            padding: 12px 20px; 
+            font-weight: 700; 
+            border-radius: 8px; 
+            margin-top: 35px; 
+            margin-bottom: 20px; 
+            font-size: 15px; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+        }
+
+        .sub-section-box {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .sub-section-title { 
+            color: var(--primary); 
+            font-size: 15px; 
+            font-weight: 700; 
+            margin-top: 0;
+            margin-bottom: 15px; 
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        
+        .grid-inputs { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); 
+            gap: 16px; 
+        }
+
+        .input-box { 
+            display: flex; 
+            flex-direction: column; 
+            background: #fdfdfd; 
+            padding: 12px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            background: #fff;
+        }
+
+        label { 
+            font-size: 12.5px; 
+            font-weight: 600; 
+            color: #334155; 
+            margin-bottom: 8px; 
+            line-height: 1.4; 
+        }
+
+        input, select { 
+            padding: 10px 14px; 
+            border: 1px solid #cbd5e1; 
+            border-radius: 6px; 
+            font-size: 14px; 
+            outline: none; 
+            background-color: white;
+            color: var(--text-main);
+        }
+        
+        .status-group { display: flex; gap: 12px; margin-top: 2px; }
+        .btn-status { 
+            flex: 1; 
+            padding: 11px; 
+            font-size: 14px; 
+            font-weight: 700; 
+            border: 2px solid #cbd5e1; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            background: #fff; 
+            color: var(--text-muted);
+        }
+        .btn-status.active-dat { 
+            background-color: #ecfdf5 !important; 
+            color: #047857 !important; 
+            border-color: var(--success-light) !important; 
+        }
+        .btn-status.active-kdat { 
+            background-color: #fef2f2 !important; 
+            color: #b91c1c !important; 
+            border-color: var(--danger) !important; 
+        }
+        
+        .btn-group { display: flex; gap: 14px; justify-content: center; margin: 25px 0; flex-wrap: wrap; }
+        .sync-btn-group { display: flex; gap: 12px; justify-content: center; background: #f1f5f9; padding: 15px; border-radius: 10px; border: 1px dashed #cbd5e1; }
+        
+        button { 
+            padding: 13px 25px; 
+            font-size: 14px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            transition: all 0.2s ease; 
+        }
+        .btn-add { background-color: var(--primary); color: white; padding: 14px 45px; font-size: 15px; }
+        .btn-add:hover { background-color: #1d4ed8; transform: translateY(-1px); }
+        
+        .btn-save-cache { background-color: #0284c7; color: white; }
+        .btn-load-cache { background-color: #4f46e5; color: white; }
+        .btn-clear-all { background-color: #64748b; color: white; }
+        
+        .btn-excel { background-color: #15803d; color: white; font-size: 15px; padding: 13px 35px; }
+        .btn-excel:hover { background-color: #166534; transform: translateY(-1px); }
+
+        .table-container { overflow-x: auto; max-height: 400px; margin-top: 20px; border: 1px solid var(--border-color); border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; min-width: 3600px; background: white; }
+        th, td { border: 1px solid var(--border-color); padding: 12px 10px; text-align: left; font-size: 13px; }
+        
+        th.head-hc { background-color: #1e40af !important; color: white; } 
+        th.head-loi { background-color: #3b82f6 !important; color: white; } 
+        th.head-green { background-color: #15803d !important; color: white; } 
+        th.head-tq { background-color: #991b1b !important; color: white; } 
+
+        th { position: sticky; top: 0; z-index: 10; font-size: 12px; text-align: center; font-weight: 600; border: 1px solid #cbd5e1; }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        
+        .bg-hc { background-color: #fffbeb; border-left: 4px solid var(--warning); } 
+        .bg-loi { background-color: #fef2f2; border-left: 4px solid var(--danger); }
+        .bg-green { background-color: #f0fdf4; border-left: 4px solid var(--success); }
+        .bg-tq { background-color: #fff1f2; border-left: 4px solid var(--danger-dark); }
+        .note-tq { grid-column: span 2; background-color: #fafafa; }
+
+        .btn-delete-row { background: var(--danger); color: white; padding: 5px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; font-weight: 600; border: none; }
+        .status-sync { font-size: 13px; color: var(--success); font-weight: 700; margin-top: -15px; margin-bottom: 15px; text-align: center; display: none; }
+        .counter { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h2>Hệ Thống Nhập Liệu Sát Hạch Số</h2>
+        <div class="sub-header">TTSH & ĐTLX SỐ 1 Bộ Quốc Phòng — Quân Khu I</div>
+    </header>
+
+    <div id="syncStatus" class="status-sync">⚡ Đã tự động sao lưu dữ liệu an toàn phòng ngừa sập nguồn!</div>
+    
+    <div id="entryForm">
+        <div class="section-title">I. Thông Tin Hành Chính & Thí Sinh</div>
+        <div class="sub-section-box">
+            <div class="grid-inputs">
+                <div class="input-box bg-hc">
+                    <label>Trung tâm (Cố định Hold)</label>
+                    <input type="text" id="col_1" class="field" value="QUÂN KHU 1" readonly style="background-color: #e2e8f0; font-weight: bold; color: #475569;">
+                </div>
+                <div class="input-box bg-hc">
+                    <label>Thời gian</label>
+                    <input type="text" id="col_2" class="field">
+                </div>
+                <div class="input-box bg-hc">
+                    <label>Sát hạch viên (Tự động lưu & gợi ý)</label>
+                    <input type="text" id="col_3" class="field" list="shv_list" autocomplete="off" placeholder="Gõ tên sát hạch viên...">
+                    <datalist id="shv_list"></datalist>
+                </div>
+                <div class="input-box bg-hc">
+                    <label style="color: #b45309;">Thí sinh (Số báo danh) *</label>
+                    <input type="text" id="col_4" class="field" placeholder="Nhập SBD...">
+                </div>
+                <div class="input-box bg-hc">
+                    <label>Hạng xe</label>
+                    <select id="col_5" class="field">
+                        <option value="B">B</option>
+                        <option value="B01">B01</option>
+                        <option value="C">C</option>
+                        <option value="C1">C1</option>
+                    </select>
+                </div>
+                <div class="input-box bg-hc" style="grid-column: span 2;">
+                    <label style="color: var(--primary);">KẾT QUẢ SÁT HẠCH CỦA THÍ SINH (Click Chọn)</label>
+                    <div class="status-group">
+                        <button type="button" id="btn_status_dat" class="btn-status" onclick="setStatusResult('DAT')">✔️ ĐẠT</button>
+                        <button type="button" id="btn_status_kdat" class="btn-status" onclick="setStatusResult('KDAT')">❌ KHÔNG ĐẠT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">II. Phần 3A — Thống Kê Lỗi Trừ Điểm Kỹ Thuật</div>
+        
+        <div class="sub-section-box">
+            <div class="sub-section-title">3.1 Xuất phát & chuyển làn</div>
+            <div class="grid-inputs">
+                <div class="input-box bg-loi"><label>A. Không bật xi nhan khi xuất phát</label><input type="number" id="col_9" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>B. Không quan sát kỹ trước khi xuất phát</label><input type="number" id="col_10" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>C. Chuyển làn đột ngột, không bảo đảm khoảng cách</label><input type="number" id="col_11" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>D. Chuyển làn sai vị trí (gần nút giao, vạch liền...)</label><input type="number" id="col_12" class="field suggest-one" min="0"></div>
+            </div>
+        </div>
+
+        <div class="sub-section-box">
+            <div class="sub-section-title">3.2 Rẽ trái / rẽ phải</div>
+            <div class="grid-inputs">
+                <div class="input-box bg-loi"><label>A. Không bật xi nhan trước khi rẽ</label><input type="number" id="col_13" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>B. Không quan sát, không giảm tốc độ khi rẽ</label><input type="number" id="col_14" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>C. Không vào làn gần nhất trước khi rẽ</label><input type="number" id="col_15" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>D. Không nhường đường cho người đi bộ / xe thô sơ</label><input type="number" id="col_16" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>E. Không nhường xe đi ngược chiều khi rẽ trái</label><input type="number" id="col_17" class="field suggest-one" min="0"></div>
+            </div>
+        </div>
+
+        <div class="sub-section-box">
+            <div class="sub-section-title">3.3 Qua ngã ba, ngã tư, vòng xuyến</div>
+            <div class="grid-inputs">
+                <div class="input-box bg-loi"><label>A. Không quan sát, không giảm tốc độ qua giao lộ</label><input type="number" id="col_18" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>B. Không nhường xe bên trái tại vòng xuyến</label><input type="number" id="col_19" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>C. Không nhường xe bên phải tại giao cắt cùng cấp</label><input type="number" id="col_20" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>D. Không nhường xe trên đường ưu tiên</label><input type="number" id="col_21" class="field suggest-one" min="0"></div>
+            </div>
+        </div>
+
+        <div class="sub-section-box">
+            <div class="sub-section-title">3.4 Vượt xe</div>
+            <div class="grid-inputs">
+                <div class="input-box bg-loi"><label>A. Vượt xe ở nơi cấm vượt (cầu hẹp, đường cong...)</label><input type="number" id="col_22" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>B. Không có tín hiệu xin vượt, xe trước chưa cho vượt</label><input type="number" id="col_23" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>C. Vượt xe không bật xi nhan, không an toàn</label><input type="number" id="col_24" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>D. Khi xe khác xin vượt: không giảm tốc/nhường đường</label><input type="number" id="col_25" class="field suggest-one" min="0"></div>
+            </div>
+        </div>
+
+        <div class="sub-section-box">
+            <div class="sub-section-title">3.5 Quay đầu xe</div>
+            <div class="grid-inputs">
+                <div class="input-box bg-loi"><label>A. Không quan sát, không bật xi nhan khi quay đầu</label><input type="number" id="col_26" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>B. Không nhường đường, không giảm tốc khi quay đầu</label><input type="number" id="col_27" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>C. Quay đầu xe ở nơi cấm (biển cấm, cầu, hầm...)</label><input type="number" id="col_28" class="field suggest-one" min="0"></div>
+            </div>
+        </div>
+
+        <div class="sub-section-box">
+            <div class="sub-section-title">3.6 Tốc độ, biển báo, đèn tín hiệu, vạch kẻ đường</div>
+            <div class="grid-inputs">
+                <div class="input-box bg-loi"><label>A. Chạy quá tốc độ quy định</label><input type="number" id="col_29" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>B. Không chấp hành biển báo hiệu giao thông</label><input type="number" id="col_30" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>C. Không chấp hành đèn tín hiệu giao thông</label><input type="number" id="col_31" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>D. Không chấp hành vạch kẻ đường</label><input type="number" id="col_32" class="field suggest-one" min="0"></div>
+            </div>
+        </div>
+
+        <div class="sub-section-box">
+            <div class="sub-section-title">3.7 Dừng, đỗ xe</div>
+            <div class="grid-inputs">
+                <div class="input-box bg-loi"><label>A. Dừng/đỗ sai quy định (nơi giao nhau, miệng cống...)</label><input type="number" id="col_33" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>B. Không bật tín hiệu khi dừng/đỗ</label><input type="number" id="col_34" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>C. Đỗ cách lề/vỉa hè quá 25 cm hoặc gây cản trở</label><input type="number" id="col_35" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>D. Rời xe không an toàn (không phanh tay, mở cửa thoáng)</label><input type="number" id="col_36" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>E. Xe sự cố không bật đèn cảnh báo/đặt biển báo</label><input type="number" id="col_37" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-loi"><label>F. Qua đường sắt không dừng, không quan sát</label><input type="number" id="col_38" class="field suggest-one" min="0"></div>
+            </div>
+        </div>
+
+        <div class="sub-section-box" style="border-color: var(--success);">
+            <div class="sub-section-title" style="color: var(--success);">3.8 Nhường đường cho người đi bộ & Ghi chú khác</div>
+            <div class="grid-inputs">
+                <div class="input-box bg-green"><label style="color: var(--success);">A. Không nhường đường cho người đi bộ tại vạch kẻ</label><input type="number" id="col_39" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-green" style="grid-column: span 2;"><label style="color: var(--success);">Ghi chú lỗi khác (nếu có)</label><input type="text" id="col_40" class="field" placeholder="Nhập các diễn giải lỗi kỹ thuật khác tại đây..."></div>
+            </div>
+        </div>
+
+        <div class="section-title" style="background: linear-gradient(90deg, var(--danger-dark) 0%, #b91c1c 100%);">III. Phần 3B — Thống kê lỗi truất quyền thi</div>
+        <div class="sub-section-box" style="border-color: var(--danger-dark);">
+            <div class="grid-inputs">
+                <div class="input-box bg-tq"><label style="color:var(--danger-dark);">3B -> Không thực hiện theo hiệu lệnh của sát hạch viên</label><input type="number" id="col_41" class="field suggest-one" min="0"></div>
+                <div class="input-box bg-tq"><label style="color:var(--danger-dark);">3B -> Sát hạch viên phải can thiệp bằng phanh phụ</label><input type="number" id="col_42" class="field suggest-one" min="0"></div>
+                <div class="input-box note-tq" style="grid-column: span 2; border-left: 4px solid var(--danger-dark);">
+                    <label style="color: var(--danger-dark); font-weight: 700;">Note lý do truất quyền thi (Sẽ tự động xuất vào phần Ghi chú Excel)</label>
+                    <input type="text" id="reason_tq" placeholder="Ví dụ: Thí sinh đi sai sơ đồ hình sát hạch, gây mất an toàn nghiêm trọng...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-add" onclick="saveRow()">LƯU DÒNG THÍ SINH (Hoặc Enter ô cuối)</button>
+    </div>
+
+    <div class="section-title" style="background: #475569;">IV. Cơ Chế Tự Động Lưu Dự Phòng (Chống Sập Nguồn)</div>
+    <div class="sync-btn-group">
+        <button class="btn-save-cache" onclick="manualSaveCache()">💾 BẤM SAO LƯU THỦ CÔNG</button>
+        <button class="btn-load-cache" onclick="manualLoadCache()">🔄 BẤM KHÔI PHỤC DỮ LIỆU CŨ</button>
+        <button class="btn-clear-all" onclick="clearAllDataSecure()">🗑️ XÓA SẠCH BẢNG LÀM LẠI MỚI (Yêu cầu Mật mã)</button>
+    </div>
+
+    <div class="btn-group" style="margin-top: 30px;">
+        <button class="btn-excel" onclick="exportExcel()">XUẤT FILE EXCEL QUÂN KHU I</button>
+    </div>
+
+    <div class="counter">Danh sách bản ghi đã nhập hệ thống: <span id="totalRows" style="background:#e2e8f0; padding:3px 10px; border-radius:20px;">0 dòng</span></div>
+    <div class="table-container">
+        <table id="previewTable">
+            <thead>
+                <tr>
+                    <th rowspan="2" class="head-hc">Hành động</th>
+                    <th rowspan="2" class="head-hc">STT</th>
+                    <th rowspan="2" class="head-hc">Trung tâm</th>
+                    <th rowspan="2" class="head-hc">Thời gian</th>
+                    <th rowspan="2" class="head-hc">Sát hạch viên</th>
+                    <th rowspan="2" class="head-hc">Thí sinh (SBD)</th>
+                    <th rowspan="2" class="head-hc">Hạng xe</th>
+                    <th rowspan="2" class="head-hc">TỔNG SỐ TS</th>
+                    <th rowspan="2" class="head-hc">SỐ TS ĐẠT</th>
+                    <th rowspan="2" class="head-hc">SỐ TS KHÔNG ĐẠT</th>
+                    <th colspan="4" class="head-loi">3.1 Xuất phát & chuyển làn</th>
+                    <th colspan="5" class="head-loi">3.2 Rẽ trái / rẽ phải</th>
+                    <th colspan="4" class="head-loi">3.3 Qua ngã ba, ngã tư, vòng xuyến</th>
+                    <th colspan="4" class="head-loi">3.4 Vượt xe</th>
+                    <th colspan="3" class="head-loi">3.5 Quay đầu xe</th>
+                    <th colspan="4" class="head-loi">3.6 Tốc độ, biển báo, đèn tín hiệu, vạch kẻ đường</th>
+                    <th colspan="6" class="head-loi">3.7 Dừng, đỗ xe</th>
+                    <th class="head-green">3.8</th>
+                    <th rowspan="2" class="head-green">Ghi chú lỗi khác</th>
+                    <th colspan="2" class="head-tq">Phần 3B — Truất quyền thi</th>
+                </tr>
+                <tr>
+                    <th class="head-loi">Không bật xi nhan XP</th><th class="head-loi">Không quan sát kỹ XP</th><th class="head-loi">Chuyển làn đột ngột</th><th class="head-loi">Chuyển làn sai vị trí</th>
+                    <th class="head-loi">Không xi nhan rẽ</th><th class="head-loi">Không quan sát/giảm tốc</th><th class="head-loi">Không vào làn gần nhất</th><th class="head-loi">Không nhường đi bộ/thô sơ</th><th class="head-loi">Không nhường xe ngược chiều</th>
+                    <th class="head-loi">Không quan sát/giảm tốc giao lộ</th><th class="head-loi">Không nhường vòng xuyến trái</th><th class="head-loi">Không nhường giao cắt phải</th><th class="head-loi">Không nhường đường ưu tiên</th>
+                    <th class="head-loi">Vượt nơi cấm</th><th class="head-loi">Không tín hiệu xin vượt</th><th class="head-loi">Vượt không xi nhan</th><th class="head-loi">Xe sau không giảm tốc/nhường</th>
+                    <th class="head-loi">Không quan sát/xi nhan quay đầu</th><th class="head-loi">Không nhường/giảm tốc quay đầu</th><th class="head-loi">Quay đầu nơi cấm</th>
+                    <th class="head-loi">Quá tốc độ</th><th class="head-loi">Không chấp hành biển báo</th><th class="head-loi">Không chấp hành đèn</th><th class="head-loi">Không chấp hành vạch kẻ</th>
+                    <th class="head-loi">Dừng/đỗ sai quy định</th><th class="head-loi">Không bật tín hiệu dừng/đỗ</th><th class="head-loi">Đỗ cách lề > 25cm</th><th class="head-loi">Rời xe không an toàn</th><th class="head-loi">Sự cố không bật đèn/biển</th><th class="head-loi">Qua đường sắt không dừng/quan sát</th>
+                    <th class="head-green">Không nhường đi bộ tại vạch</th>
+                    <th class="head-tq">Không thực hiện theo hiệu lệnh SHV</th><th class="head-tq">SHV can thiệp phanh phụ</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let dataset = [];
+    let currentStatus = 'DAT'; 
+    let shvHistory = JSON.parse(localStorage.getItem('shvHistory')) || [];
+    const fields = document.querySelectorAll('.field');
+    
+    const SECURITY_PASSWORD = "quankhu1"; 
+
+    function setDefaultDate() {
+        const today = new Date();
+        const dd = String(today.getDate()).padStart(2, '0');
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const yyyy = today.getFullYear();
+        document.getElementById('col_2').value = `${dd}/${mm}/${yyyy}`;
+    }
+
+    function setDefaultCenter() {
+        document.getElementById('col_1').value = "QUÂN KHU 1";
+    }
+
+    function updateSHVDatalist() {
+        const dl = document.getElementById('shv_list');
+        dl.innerHTML = '';
+        shvHistory.forEach(name => {
+            let opt = document.createElement('option');
+            opt.value = name;
+            dl.appendChild(opt);
+        });
+    }
+
+    function setStatusResult(status) {
+        currentStatus = status;
+        const btnDat = document.getElementById('btn_status_dat');
+        const btnKdat = document.getElementById('btn_status_kdat');
+        
+        if(status === 'DAT') {
+            btnDat.classList.add('active-dat');
+            btnKdat.classList.remove('active-kdat');
+        } else {
+            btnKdat.classList.add('active-kdat');
+            btnDat.classList.remove('active-dat');
+        }
+    }
+
+    function triggerSyncAnimation() {
+        const statusEl = document.getElementById('syncStatus');
+        statusEl.style.display = 'block';
+        setTimeout(() => { statusEl.style.display = 'none'; }, 2000);
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem('satHachDataset', JSON.stringify(dataset));
+    }
+
+    function manualSaveCache() {
+        if(dataset.length === 0) { alert("Bảng đang trống, chưa có dữ liệu để sao lưu!"); return; }
+        saveToLocalStorage();
+        alert("💾 Đã lưu trữ thủ công dữ liệu hiện tại an toàn!");
+    }
+
+    function manualLoadCache() {
+        let storedData = localStorage.getItem('satHachDataset');
+        if(storedData) {
+            dataset = JSON.parse(storedData);
+            updateTable();
+            alert(`🔄 Khôi phục thành công ${dataset.length} dòng dữ liệu!`);
+        } else {
+            alert("Không tìm thấy dữ liệu sao lưu trong máy!");
+        }
+    }
+
+    const suggestFields = document.querySelectorAll('.suggest-one');
+    suggestFields.forEach(field => {
+        field.addEventListener('focus', function() {
+            if(this.value === '') { this.value = 1; }
+        });
+        field.addEventListener('keydown', function(e) {
+            if(e.key === ' ' || e.code === 'Space') {
+                e.preventDefault();
+                this.value = 1;
+            }
+        });
+    });
+
+    fields.forEach((field, index) => {
+        field.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (index < fields.length - 1) {
+                    fields[index + 1].focus();
+                    if(fields[index + 1].type === 'number' || fields[index + 1].type === 'text') {
+                        fields[index + 1].select();
+                    }
+                } else {
+                    saveRow();
+                }
+            }
+        });
+    });
+
+    function saveRow() {
+        let rowData = {};
+        for (let i = 1; i <= 42; i++) {
+            if(i === 6 || i === 7 || i === 8) { rowData[`col_${i}`] = ''; continue; }
+            let val = document.getElementById(`col_${i}`).value.trim();
+            rowData[`col_${i}`] = val;
+        }
+
+        if(!rowData.col_4) {
+            alert("Vui lòng nhập Số báo danh của thí sinh!");
+            document.getElementById('col_4').focus();
+            return;
+        }
+
+        if(rowData.col_3 && !shvHistory.includes(rowData.col_3)) {
+            shvHistory.push(rowData.col_3);
+            localStorage.setItem('shvHistory', JSON.stringify(shvHistory));
+            updateSHVDatalist();
+        }
+
+        rowData['col_6'] = '1'; 
+        if(currentStatus === 'DAT') { rowData['col_7'] = '1'; rowData['col_8'] = ''; } 
+        else { rowData['col_7'] = ''; rowData['col_8'] = '1'; }
+
+        let noteTQ = document.getElementById('reason_tq').value.trim();
+        if(noteTQ !== "") {
+            if(rowData['col_40'] !== "") { rowData['col_40'] = rowData['col_40'] + " | Lý do TQ: " + noteTQ; } 
+            else { rowData['col_40'] = "Lym do TQ: " + noteTQ; }
+        }
+
+        dataset.push(rowData);
+        
+        // TỰ ĐỘNG LƯU PHÒNG CHỐNG SẬP NGUỒN NGAY LẬP TỨC
+        saveToLocalStorage(); 
+        
+        updateTable();
+        triggerSyncAnimation();
+        
+        document.getElementById('col_4').value = ''; 
+        document.getElementById('reason_tq').value = ''; 
+        for (let i = 9; i <= 42; i++) { document.getElementById(`col_${i}`).value = ''; }
+        
+        setStatusResult('DAT'); 
+        setDefaultCenter();
+        document.getElementById('col_4').focus(); 
+    }
+
+    function deleteRowAt(index) {
+        let sbd = dataset[index].col_4 || "Không rõ";
+        if(confirm(`HỆ THỐNG XÁC NHẬN:\nBạn có chắc chắn muốn XÓA dòng thí sinh mang SBD: ${sbd}?`)) {
+            dataset.splice(index, 1);
+            saveToLocalStorage();
+            updateTable();
+        }
+    }
+
+    function clearAllDataSecure() {
+        let inputPassword = prompt("🔐 XÁC NHẬN BẢO MẬT:\nNhập mật khẩu hệ thống để xóa sạch dữ liệu:");
+        if (inputPassword === null) return;
+        if (inputPassword === SECURITY_PASSWORD) {
+            if(confirm("Bạn có chắc chắn muốn xóa sạch toàn bộ bảng không?")) {
+                dataset = [];
+                localStorage.removeItem('satHachDataset');
+                updateTable();
+                alert("🗑️ Đã xóa sạch bảng dữ liệu.");
+                document.getElementById('col_4').focus();
+            }
+        } else {
+            alert("❌ Sai mật khẩu!");
+        }
+    }
+
+    function updateTable() {
+        const tbody = document.querySelector('#previewTable tbody');
+        tbody.innerHTML = '';
+        dataset.forEach((row, idx) => {
+            let tr = `<tr>
+                <td style="text-align:center;"><button class="btn-delete-row" onclick="deleteRowAt(${idx})">Xóa</button></td>
+                <td style="text-align:center;font-weight:bold;">${idx + 1}</td>`;
+            for(let i = 1; i <= 42; i++) { tr += `<td>${row[`col_${i}`] || ''}</td>`; }
+            tr += `</tr>`;
+            tbody.innerHTML += tr;
+        });
+        document.getElementById('totalRows').innerText = dataset.length + " dòng";
+    }
+
+    // ĐỊNH DẠNG EXCEL THEO ĐÚNG CẤU TRÚC ẢNH MỚI BẠN GỬI (DÒNG 1 VÀ DÒNG 2)
+    function exportExcel() {
+        if(dataset.length === 0) { alert("Không có dữ liệu để xuất file!"); return; }
+
+        let header1 = [
+            "STT", "Trung tâm", "Thời gian", "Sát hạch viên", "Thí sinh (Số báo danh)", "Hạng xe", "TỔNG SỐ TS", "SỐ TS ĐẠT", "SỐ TS KHÔNG ĐẠT", 
+            "3.1 Xuất phát & chuyển làn", "", "", "", 
+            "3.2 Rẽ trái / rẽ phải", "", "", "", "", 
+            "3.3 Qua ngã ba, ngã tư, vòng xuyến", "", "", "", 
+            "3.4 Vượt xe", "", "", "", 
+            "3.5 Quay đầu xe", "", "", 
+            "3.6 Tốc độ, biển báo, đèn tín hiệu", "", "", "", 
+            "3.7 Dừng, đỗ xe", "", "", "", "", "", 
+            "3.8 Nhường đi bộ", "Ghi chú lỗi khác", 
+            "Phần 3B — Truất quyền thi", ""
+        ];
+        
+        let header2 = [
+            "", "", "", "", "", "", "", "", "", 
+            "Không bật xi nhan XP", "Không quan sát kỹ XP", "Chuyển làn đột ngột", "Chuyển làn sai vị trí", 
+            "Không xi nhan rẽ", "Không quan sát/giảm tốc", "Không vào làn gần nhất", "Không nhường đi bộ/thô sơ", "Không nhường xe ngược chiều", 
+            "Không quan sát/giảm tốc giao lộ", "Không nhường vòng xuyến trái", "Không nhường giao cắt phải", "Không nhường đường ưu tiên", 
+            "Vượt nơi cấm", "Không tín hiệu xin vượt", "Vượt không xi nhan", "Xe sau không nhường", 
+            "Không quan sát/xi nhan quay đầu", "Không nhường/giảm tốc quay đầu", "Quay đầu nơi cấm", 
+            "Quá tốc độ", "Không chấp hành biển báo", "Không chấp hành đèn", "Không chấp hành vạch kẻ", 
+            "Dừng/đỗ sai quy định", "Không bật tín hiệu dừng/đỗ", "Đỗ cách lề > 25cm", "Rời xe không an toàn", "Sự cố không bật đèn/biển", "Qua đường sắt sai", 
+            "Không nhường tại vạch", "", 
+            "Không theo hiệu lệnh SHV", "SHV can thiệp phanh phụ"
+        ];
+
+        let sheetData = [header1, header2];
+        dataset.forEach((row, idx) => {
+            let rowArray = [idx + 1];
+            for(let i = 1; i <= 42; i++) {
+                let cellVal = row[`col_${i}`];
+                if ((i >= 6 && i <= 39) || i === 41 || i === 42) { rowArray.push(cellVal !== "" ? Number(cellVal) : ""); } 
+                else { rowArray.push(cellVal); }
+            }
+            sheetData.push(rowArray);
+        });
+
+        let ws = XLSX.utils.aoa_to_sheet(sheetData);
+        let wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Trang_tính1");
+        XLSX.writeFile(wb, "BANG_QUAN_KHU_I_XUAT_DU_LIEU.xlsx");
+    }
+
+    // TỰ ĐỘNG TẢI LẠI DỮ LIỆU CŨ KHI KHỞI ĐỘNG (CHỐNG MẤT DỮ LIỆU SẬP NGUỒN)
+    window.onload = function() { 
+        setDefaultDate();
+        setDefaultCenter();
+        updateSHVDatalist();
+        setStatusResult('DAT');
+        let storedData = localStorage.getItem('satHachDataset');
+        if(storedData) { 
+            dataset = JSON.parse(storedData); 
+            updateTable(); 
+        }
+        document.getElementById('col_4').focus();
+    }
+</script>
+
+</body>
+</html>
